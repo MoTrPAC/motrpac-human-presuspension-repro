@@ -178,6 +178,9 @@ for (nm in c("FCM_CAMERA", "FCM_ORA")) {
 # ── FCM_ORA: the counts its p-value is computed from ──────────────────────────
 if (!is.null(enrich$FCM_ORA)) {
   o <- enrich$FCM_ORA
+  assert("FCM_ORA: no set is tested in a cluster it has no feature in",
+         all(o$set_size_in_cluster >= 1L),
+         sprintf("%d row(s) with set_size_in_cluster < 1", sum(o$set_size_in_cluster < 1L, na.rm = TRUE)))
   assert("FCM_ORA: set_size_in_cluster <= set_size",
          all(o$set_size_in_cluster <= o$set_size, na.rm = TRUE),
          sprintf("%d row(s) exceed", sum(o$set_size_in_cluster > o$set_size, na.rm = TRUE)))
@@ -200,17 +203,17 @@ if (!is.null(enrich$FCM_ORA)) {
                                  lower.tail = FALSE), r$p_value, tolerance = 1e-9)))
 }
 
-# ── the two tests must describe the same grid ─────────────────────────────────
-# FCM_CAMERA and FCM_ORA run over the same membership matrices and the same filtered sets, and
-# the object exists to be compared against FCM_CAMERA — a differing grid would mean they were
-# not testing the same thing.
+# ── the ORA grid sits inside the CAMERA grid ──────────────────────────────────
+# FCM_CAMERA and FCM_ORA run over the same membership matrices and the same filtered sets.
+# FCM_ORA then drops each cluster x set pair with no feature in the cluster, so its grid is a
+# subset of FCM_CAMERA's.
 if (!is.null(enrich$FCM_CAMERA) && !is.null(enrich$FCM_ORA)) {
   key <- function(d) paste(d$tissue, d$assay, d$cluster, d$set)
   kc <- key(enrich$FCM_CAMERA); ko <- key(enrich$FCM_ORA)
-  assert("FCM_CAMERA and FCM_ORA cover the same tissue x assay x cluster x set grid",
-         setequal(kc, ko),
-         sprintf("CAMERA %d rows, ORA %d rows, %d only-CAMERA, %d only-ORA",
-                 length(kc), length(ko), length(setdiff(kc, ko)), length(setdiff(ko, kc))))
+  assert("FCM_ORA's tissue x assay x cluster x set grid is within FCM_CAMERA's",
+         all(ko %in% kc),
+         sprintf("CAMERA %d rows, ORA %d rows, %d only-ORA",
+                 length(kc), length(ko), length(setdiff(ko, kc))))
 }
 
 # ── diagnostics artifacts ─────────────────────────────────────────────────────

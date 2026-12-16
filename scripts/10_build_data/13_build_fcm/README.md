@@ -178,4 +178,7 @@ As built against freeze `v2.0`:
 | blood | 23,086 × 12 | 23,086 × 12 |
 | muscle | 41,775 × 12 | 41,775 × 12 |
 | `FCM_CAMERA` | 434,337 × 13 | 434,337 × 13 |
-| `FCM_ORA` | 434,337 × 16 | 434,337 × 16 |
+| `FCM_ORA` | 252,227 × 16 | 252,227 × 16 |
+
+`FCM_ORA` has fewer rows than `FCM_CAMERA` because, as in g:Profiler, sets with no feature in
+the cluster are not tested.
